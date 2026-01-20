@@ -1,0 +1,520 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cold Land RP - Многопользовательская онлайн игра</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: #ffffff;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Контейнер для всей страницы */
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Секция героя */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 1200px;
+            width: 90%;
+            opacity: 0;
+            animation: fadeIn 1.5s forwards 0.5s;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Заголовок */
+        .title {
+            font-size: 5rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: slideUp 1s forwards 0.8s;
+            position: relative;
+            display: inline-block;
+        }
+
+        .title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 4px;
+            background: linear-gradient(to right, #3a7bd5, #00d2ff);
+            border-radius: 2px;
+            opacity: 0;
+            animation: expandWidth 0.8s forwards 1.5s;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes expandWidth {
+            from {
+                width: 0;
+                opacity: 0;
+            }
+            to {
+                width: 200px;
+                opacity: 1;
+            }
+        }
+
+        /* Подзаголовок */
+        .subtitle {
+            font-size: 1.5rem;
+            margin-bottom: 60px;
+            color: #555;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0;
+            animation: fadeInUp 1s forwards 1.2s;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Кнопки */
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fadeIn 1s forwards 1.6s;
+            margin-bottom: 50px;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 50px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            min-width: 220px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-play {
+            background: linear-gradient(to right, #3a7bd5, #00d2ff);
+            color: white;
+            border: none;
+        }
+
+        .btn-contact {
+            background: linear-gradient(to right, #11998e, #38ef7d);
+            color: white;
+            border: none;
+        }
+
+        .btn i {
+            margin-right: 10px;
+            font-size: 1.3rem;
+        }
+
+        /* Анимация при наведении на кнопку "Начать игру" */
+        .btn-play:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(58, 123, 213, 0.3);
+            background: linear-gradient(to right, #00d2ff, #3a7bd5);
+        }
+
+        /* Анимация при наведении на кнопку "Связаться с нами" */
+        .btn-contact:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(17, 153, 142, 0.3);
+            background: linear-gradient(to right, #38ef7d, #11998e);
+        }
+
+        /* Секция с примерами игры */
+        .examples {
+            padding: 80px 20px;
+            background-color: #f8f9fa;
+        }
+
+        .examples-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .examples-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 60px;
+            color: #1a1a1a;
+            opacity: 0;
+            transform: translateY(30px);
+        }
+
+        .examples-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.8s ease;
+        }
+
+        .examples-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .example-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+            opacity: 0;
+            transform: translateY(40px);
+            transition: all 0.6s ease;
+        }
+
+        .example-card.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .example-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .example-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+            display: flex;
+            align-items: center;
+        }
+
+        .example-title i {
+            margin-right: 15px;
+            font-size: 1.5rem;
+            color: #3a7bd5;
+        }
+
+        .example-description {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 20px;
+            padding-left: 40px;
+        }
+
+        .example-action {
+            display: inline-block;
+            padding: 10px 25px;
+            background-color: #f0f5ff;
+            color: #3a7bd5;
+            border-radius: 50px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            margin-left: 40px;
+        }
+
+        .example-action:hover {
+            background-color: transparent;
+            border-color: #3a7bd5;
+        }
+
+        /* Разделитель */
+        .divider {
+            height: 1px;
+            background: linear-gradient(to right, transparent, #ddd, transparent);
+            margin: 40px 0;
+            max-width: 200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .title {
+                font-size: 3.5rem;
+                letter-spacing: 2px;
+            }
+
+            .subtitle {
+                font-size: 1.2rem;
+                padding: 0 10px;
+            }
+
+            .btn {
+                padding: 15px 30px;
+                font-size: 1.1rem;
+                min-width: 200px;
+            }
+
+            .buttons {
+                gap: 20px;
+            }
+
+            .examples-title {
+                font-size: 2rem;
+            }
+
+            .example-title {
+                font-size: 1.5rem;
+            }
+
+            .example-description {
+                font-size: 1rem;
+                padding-left: 0;
+            }
+
+            .example-action {
+                margin-left: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .title {
+                font-size: 2.5rem;
+                letter-spacing: 1px;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+                margin-bottom: 40px;
+            }
+
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+                min-width: 180px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .examples-title {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Плавные переходы для всех элементов */
+        .example-card, .examples-title {
+            transition: all 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .btn {
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Секция героя -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1 class="title">Cold Land</h1>
+                <p class="subtitle">
+                    Многопользовательская онлайн игра с огромным открытым миром, в котором ты можешь стать кем захочется!
+                </p>
+                
+                <div class="buttons">
+                    <!-- Кнопка "Начать игру" с временной ссылкой -->
+                    <a href="https://example.com/play" class="btn btn-play" id="playBtn" target="_blank">
+                        <i class="fas fa-gamepad"></i> Начать игру
+                    </a>
+                    
+                    <!-- Кнопка "Связаться с нами" с ссылкой на Telegram -->
+                    <a href="https://t.me/ColdLandRP" class="btn btn-contact" target="_blank">
+                        <i class="fab fa-telegram"></i> Связаться с нами
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Секция с примерами игры -->
+        <section class="examples" id="examples">
+            <div class="examples-container">
+                <h2 class="examples-title">Примеры игры в Cold Land</h2>
+                
+                <div class="examples-grid">
+                    <!-- Пример 1 -->
+                    <div class="example-card">
+                        <h3 class="example-title">
+                            <i class="fas fa-users"></i> ВСТУПАЙ В СЕМЬЮ
+                        </h3>
+                        <p class="example-description">
+                            Найди своих в огромном мире игры. Объединяйся с другими игроками, создавайте альянсы и доминируйте вместе.
+                        </p>
+                        <a href="#" class="example-action">ВСТУПАЙ В СЕМЬЮ</a>
+                    </div>
+
+                    <!-- Пример 2 -->
+                    <div class="example-card">
+                        <h3 class="example-title">
+                            <i class="fas fa-map-marked-alt"></i> УДЕРЖИВАЙ РАЙОН
+                        </h3>
+                        <p class="example-description">
+                            Захватывай территории, защищай свои владения и расширяй влияние. Каждый район — новые возможности и вызовы.
+                        </p>
+                        <a href="#" class="example-action">УДЕРЖИВАЙ РАЙОН</a>
+                    </div>
+
+                    <!-- Пример 3 -->
+                    <div class="example-card">
+                        <h3 class="example-title">
+                            <i class="fas fa-car"></i> СОБИРАЙ АВТОПАРК
+                        </h3>
+                        <p class="example-description">
+                            От классических автомобилей до эксклюзивных гиперкаров. Собирай свою коллекцию и улучшай каждую машину.
+                        </p>
+                        <a href="#" class="example-action">СОБИРАЙ АВТОПАРК</a>
+                    </div>
+
+                    <!-- Пример 4 -->
+                    <div class="example-card">
+                        <h3 class="example-title">
+                            <i class="fas fa-user-tie"></i> ВЫБИРАЙ КЕМ ИГРАТЬ
+                        </h3>
+                        <p class="example-description">
+                            Десятки уникальных ролей с разными способностями. Меняй стиль игры когда захочешь.
+                        </p>
+                        <a href="#" class="example-action">ВЫБИРАЙ КЕМ ИГРАТЬ</a>
+                    </div>
+
+                    <!-- Пример 5 -->
+                    <div class="example-card">
+                        <h3 class="example-title">
+                            <i class="fas fa-calendar-alt"></i> УЧАСТВУЙ В СОБЫТИЯХ
+                        </h3>
+                        <p class="example-description">
+                            Ежедневные задания, недельные ивенты и масштабные сезонные события с эксклюзивными наградами.
+                        </p>
+                        <a href="#" class="example-action">УЧАСТВУЙ В СОБЫТИЯХ</a>
+                    </div>
+
+                    <!-- Пример 6 -->
+                    <div class="example-card">
+                        <h3 class="example-title">
+                            <i class="fas fa-trophy"></i> ИГРАЙ В СОБЫТИЯХ
+                        </h3>
+                        <p class="example-description">
+                            Участвуй в уникальных игровых событиях, соревнуйся с другими игроками и получай эксклюзивные награды.
+                        </p>
+                        <a href="#" class="example-action">ИГРАЙ В СОБЫТИЯХ</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // Плавное появление элементов при загрузке
+        document.addEventListener('DOMContentLoaded', function() {
+            // Добавляем плавную анимацию для кнопок при наведении
+            const buttons = document.querySelectorAll('.btn');
+            
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+            
+            // Анимация появления карточек с примерами при прокрутке
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            });
+            
+            // Наблюдаем за заголовком секции и карточками
+            const examplesTitle = document.querySelector('.examples-title');
+            const exampleCards = document.querySelectorAll('.example-card');
+            
+            if (examplesTitle) observer.observe(examplesTitle);
+            exampleCards.forEach(card => observer.observe(card));
+            
+            // Комментарий для замены ссылки:
+            // Чтобы заменить временную ссылку на кнопке "Начать игру",
+            // измените значение атрибута href у элемента с id="playBtn" на вашу реальную ссылку
+            // Например: document.getElementById('playBtn').href = 'https://ваш-сайт.рф/play';
+            
+            // Пример замены ссылки (раскомментируйте и замените на вашу ссылку):
+            // document.getElementById('playBtn').href = 'https://ваша-ссылка-на-игру.com';
+            
+            // Для замены ссылки Telegram, измените href у кнопки "Связаться с нами"
+            // Пример: document.querySelector('.btn-contact').href = 'https://t.me/ваш-канал';
+        });
+    </script>
+</body>
+</html>
